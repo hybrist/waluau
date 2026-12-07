@@ -13,7 +13,10 @@ concurrency:
 
 jobs:
   ante-unit:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which `playwright install
+    # --with-deps` refuses to provision for Playwright 1.60. The visual
+    # job already pins the matching noble image for the same reason.
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v5
@@ -44,7 +47,10 @@ jobs:
         run: pnpm --filter ante test:unit
 
   ante-browser:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which `playwright install
+    # --with-deps` refuses to provision for Playwright 1.60. The visual
+    # job already pins the matching noble image for the same reason.
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v5
@@ -80,7 +86,10 @@ jobs:
           PLAYWRIGHT_SKIP_BUILD: '1'
 
   ante-renderer:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which `playwright install
+    # --with-deps` refuses to provision for Playwright 1.60. The visual
+    # job already pins the matching noble image for the same reason.
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v5

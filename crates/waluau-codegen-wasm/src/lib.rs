@@ -3273,8 +3273,8 @@ fn emit_closure_wrapper(
 
     // For each capture slot: load its array-cell ref from the env array.
     // env is param 0; captures are elements 0..C-1 in the env array.
-    for i in 0..capture_count {
-        let capture_ty = &target_fn.params[i].1; // Array(T) for the capture cell
+    for (i, capture_param) in target_fn.params[..capture_count].iter().enumerate() {
+        let capture_ty = &capture_param.1; // Array(T) for the capture cell
         out.instruction(&Instruction::LocalGet(0)); // env
         out.instruction(&Instruction::I32Const(i as i32));
         out.instruction(&Instruction::ArrayGet(array_registry.anyref_array_type));
@@ -3580,8 +3580,11 @@ fn emit_dynamic_closure_wrapper(
     emit_throw_global(&mut out, arity_error_global);
     out.instruction(&Instruction::End);
 
-    for i in 0..target_fn.capture_count {
-        let capture_ty = &target_fn.params[i].1;
+    for (i, capture_param) in target_fn.params[..target_fn.capture_count]
+        .iter()
+        .enumerate()
+    {
+        let capture_ty = &capture_param.1;
         out.instruction(&Instruction::LocalGet(0));
         out.instruction(&Instruction::I32Const(i as i32));
         out.instruction(&Instruction::ArrayGet(array_registry.anyref_array_type));
