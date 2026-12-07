@@ -41,8 +41,9 @@ const SOUND_PATH: string = "assets/card-flip.wav"
 const FLIP_SOUND_VOLUME: f64 = 0.62
 const MUSIC_PATH: string = "assets/ante-theme.m4a"
 -- Sits under the duel: loud enough to carry the room, quiet enough that the
--- flip cue still reads over it.
-const MUSIC_VOLUME: f64 = 0.3
+-- flip cue still reads over it. The track's own body averages about -21 dBFS,
+-- so this lands it near -27 dBFS at the output.
+const MUSIC_VOLUME: f64 = 0.55
 
 function State.new(): State
     return {
@@ -206,6 +207,21 @@ function State:prepare(graphics: engine.Graphics): unit
     if not custom_font_ready then
         graphics:use_builtin_font()
     end
+end
+
+-- The menu's first gesture is the earliest moment browser policy allows
+-- sound, and the theme should be playing before the duel starts rather than
+-- arriving with it. A refusal here stays silent: unlock_audio still runs at
+-- the begin gesture and is the one that decides the fixture's fate.
+function State:wake_music(): unit
+    if self.audio_unlocked or #self.fatal_audio_code > 0 then
+        return
+    end
+    if not audio.unlock() then
+        return
+    end
+    self.audio_unlocked = true
+    self:start_music()
 end
 
 function State:unlock_audio(): bool

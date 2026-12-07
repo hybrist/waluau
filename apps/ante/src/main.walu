@@ -139,6 +139,7 @@ function install_ante_magic(): unit
         if not presentation_started or #assets.fatal_audio_code > 0 then
             return
         end
+        assets:wake_music()
         if screen == "menu" then
             menu_action(menu_state:keypressed(key))
             return
@@ -165,6 +166,7 @@ function install_ante_magic(): unit
         if not presentation_started or #assets.fatal_audio_code > 0 then
             return
         end
+        assets:wake_music()
         x = layout.canvas_x(x)
         y = layout.canvas_y(y)
         if screen == "menu" then
