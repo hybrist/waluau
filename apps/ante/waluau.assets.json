@@ -6,6 +6,7 @@
     { "name": "face_cards", "path": "assets/face-cards.png", "type": "image" },
     { "name": "ice_noise", "path": "assets/ice-noise.png", "type": "image" },
     { "name": "vault_font", "path": "assets/Cinzel-Bold.ttf", "type": "font", "family": "Arcane Duel" },
-    { "name": "card_flip", "path": "assets/card-flip.wav", "type": "audio" }
+    { "name": "card_flip", "path": "assets/card-flip.wav", "type": "audio" },
+    { "path": "assets/ante-theme.m4a", "type": "audio" }
   ]
 }

@@ -325,7 +325,8 @@ Mouse (Love2D-style engine callbacks in logical canvas coordinates):
 | `.storybook/main.js` | Storybook configuration: the story glob and the compiler options stories are built with. |
 | `tests/game-driver.js` | Shared browser-test seam for booting a heist and observing rendered frames. |
 | `tests/spell-effects.spec.js` | Spell-presentation behavior isolated from menu and gameplay browser coverage. |
-| `waluau.assets.json` | Typed package manifest for the card back, vault font, and flip sound. |
+| `tests/music.spec.js` | Browser coverage that the theme is streaming, looping and audible once a run begins. |
+| `waluau.assets.json` | Package manifest for the card back, vault font, flip sound, and streamed theme. |
 
 ## Materials
 
@@ -458,6 +459,15 @@ path, stable error code, and host message.
 The opening deal waits at its first frame until a key gesture unlocks browser
 audio, so no pre-gesture effect can be queued and released late.
 
+Under the duel runs [`assets/ante-theme.m4a`](assets/ante-theme.m4a), a 2:17
+loop in D minor written for the heist. It is streamed rather than decoded, so
+two minutes of audio never sit in memory as PCM, and it is declared in the
+manifest without a name so that it stays out of the typed bundle and is loaded
+directly as a stream. Playback needs both the unlock gesture and the arriving
+stream, and whichever lands second starts the loop. Unlike the flip cue, a
+theme that fails to load is a warning rather than a fixture stop: the duel
+plays silently instead of refusing to run.
+
 Cinzel is distributed under the SIL Open Font License 1.1; the bundled
 license is [`assets/OFL-Cinzel.txt`](assets/OFL-Cinzel.txt).
 
@@ -589,9 +599,9 @@ cargo run -p waluau-cli -- fixtures/poker-tricks/main.walu \
 
 The distributable build copies all declared assets under `dist/assets/` with
 content fingerprints. Generated sibling JavaScript maps the logical Waluau
-paths (`assets/card-back.png`, `assets/Cinzel-Bold.ttf`, and
-`assets/card-flip.wav`) to those emitted URLs and carries their typed asset
-kinds into the browser host.
+paths (`assets/card-back.png`, `assets/Cinzel-Bold.ttf`,
+`assets/card-flip.wav`, and `assets/ante-theme.m4a`) to those emitted URLs and
+carries their typed asset kinds into the browser host.
 
 ## Text controls and accessible play
 

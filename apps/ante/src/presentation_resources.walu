@@ -29,11 +29,20 @@ export type State = {
     -- only the current live revision so a valid HMR edit can clear them.
     warnings: string,
     shader_warnings: string,
-    reduced_motion: bool
+    reduced_motion: bool,
+    -- The theme streams instead of decoding: two minutes of PCM would sit in
+    -- memory for a bed the player never seeks, and a gap at the loop seam is
+    -- inaudible under a track that already breathes there.
+    music: resources.Resource?,
+    music_playing: bool
 }
 
 const SOUND_PATH: string = "assets/card-flip.wav"
 const FLIP_SOUND_VOLUME: f64 = 0.62
+const MUSIC_PATH: string = "assets/ante-theme.m4a"
+-- Sits under the duel: loud enough to carry the room, quiet enough that the
+-- flip cue still reads over it.
+const MUSIC_VOLUME: f64 = 0.3
 
 function State.new(): State
     return {
@@ -53,7 +62,9 @@ function State.new(): State
         shader_warnings = "",
         -- Read once: the preference is the viewer's, not the frame's, and a
         -- change mid-session takes effect with the next load.
-        reduced_motion = engine.prefers_reduced_motion()
+        reduced_motion = engine.prefers_reduced_motion(),
+        music = nil,
+        music_playing = false
     }
 end
 
@@ -72,6 +83,21 @@ function State:fatal_audio(code: string, message: string): unit
     self.fatal_audio_message = message
 end
 
+-- Playback needs both halves: the unlock gesture and the stream itself.
+-- Whichever arrives second starts the loop, so their order never matters.
+function State:start_music(): unit
+    if self.music_playing or not self.audio_unlocked then
+        return
+    end
+    local maybe_music: resources.Resource? = self.music
+    if maybe_music == nil then
+        return
+    end
+    if audio.play(maybe_music::resources.Resource, true, MUSIC_VOLUME) then
+        self.music_playing = true
+    end
+end
+
 function State:load_async(): i32
     local result: assets.LoadResult = assets.load()
     self.bundle = result.bundle
@@ -82,6 +108,17 @@ function State:load_async(): i32
         else
             self:append_warning(error.code .. ": " .. error.message)
         end
+    end
+    -- Awaited after load_finished so the duel never waits on two minutes of
+    -- music. A theme that fails to arrive leaves a quiet game, not a broken
+    -- one, so it warns where a missing flip cue would be fatal.
+    local music_result: resources.LoadResult = audio.await_stream(MUSIC_PATH)
+    if music_result.ok then
+        self.music = music_result.resource
+        self:start_music()
+    else
+        self:append_warning(music_result.error.code .. ": " .. music_result.error.message)
+        print("ante: background music unavailable: " .. music_result.error.message)
     end
     return 0
 end
@@ -180,6 +217,7 @@ function State:unlock_audio(): bool
         return false
     end
     self.audio_unlocked = true
+    self:start_music()
     return true
 end
 
@@ -283,6 +321,14 @@ function State:dispose(): unit
             self.font = nil
         end
         self.graphics = nil
+    end
+    local maybe_music: resources.Resource? = self.music
+    if maybe_music ~= nil then
+        local stream: resources.Resource = maybe_music::resources.Resource
+        audio.stop(stream)
+        resources.release(stream)
+        self.music = nil
+        self.music_playing = false
     end
     local maybe_bundle: assets.Bundle? = self.bundle
     if maybe_bundle ~= nil then
